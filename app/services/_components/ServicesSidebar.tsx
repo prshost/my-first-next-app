@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { services } from "@/app/lib/services";
+import { services } from "@/lib/services";
 
 const sidebarLinks = [
     { href: "/services", label: "همه خدمات" },

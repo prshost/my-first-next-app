@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { services } from "@/app/lib/services";
+import { services } from "@/lib/services";
 
 export default function ServicesPage() {
     return (

@@ -1,39 +1,43 @@
+import Link from "next/link";
+import {getPosts} from "../../lib/posts";
 
-export const metadata = {
-    title: "مقالات",
-    description: "وبلاگ تخصوصی در زمین برنامه نویسی",
-}
+
 export default async function PostsPage() {
-
-    const res = await fetch(
-        "https://jsonplaceholder.typicode.com/posts?_limit=10"
-    );
-
-    if ( !res.ok ) throw new Error("دریافت پست‌ها ناموفق بود");
-
-    const posts = await res.json();
+    const posts = await getPosts();
 
     return (
-        <main className="p-4 md:p-8 dark:bg-gray-800 max-w-5xl mx-auto">
-            <h1 className="text-2xl font-display text-brand mb-4">
-                لیست پست‌ها
-            </h1>
+        <main className="p-4 md:p-8">
+            <div className="flex items-center justify-between mb-4">
+                <h1 className="text-2xl font-display text-brand">لیست پستها</h1>
+                <Link
+                    href="/posts/new"
+                    className="px-4 py-2 bg-brand text-white rounded-lg text-sm"
+                >
+                    + پست جدید
+                </Link>
+            </div>
 
-            <ul className="flex flex-col gap-3">
-                {posts.map((post) => (
-                    <li
-                        key={post.id}
-                        className="p-4 rounded-lg dark:bg-gray-800 shadow"
-                    >
-                        <h2 className="font-semibold dark:text-white">
-                            {post.title}
-                        </h2>
-                        <p className="dark:text-gray-300 text-sm">
-                            {post.body}
-                        </p>
-                    </li>
-                ))}
-            </ul>
+            {posts.length === 0 ? (
+                <p className="text-gray-500">هنوز پستی وجود ندارد.</p>
+            ) : (
+                <ul className="flex flex-col gap-3">
+                    {posts.map((post) => (
+                        <li key={post.id}>
+                            <Link
+                                href={`/posts/${post.id}`}
+                                className="block p-4 rounded-lg bg-white dark:bg-gray-900 shadow hover:shadow-md transition"
+                            >
+                                <h2 className="font-semibold text-black dark:text-white">
+                                    {post.title}
+                                </h2>
+                                <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-2">
+                                    {post.body}
+                                </p>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </main>
     );
 }

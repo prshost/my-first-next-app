@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getServiceBySlug } from "@/app/lib/services";
+import { getServiceBySlug } from "@/lib/services";
 
 export default async function ServiceDetailPage({
                                                     params,

@@ -7,6 +7,7 @@ const navLinks = [
     { href: "/", label: "خانه" },
     { href: "/about", label: "درباره ما" },
     { href: "/services", label: "خدمات" },
+    { href: "/posts", label: "مقالات" },
     { href: "/contact", label: "تماس با ما" },
 ];
 
