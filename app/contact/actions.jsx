@@ -1,5 +1,7 @@
 "use server"
 
+import {createContact} from "../../lib/contact";
+
 export async function submitContactForm(prevState, formData) {
 
     const name = formData.get("name");
@@ -10,7 +12,7 @@ export async function submitContactForm(prevState, formData) {
         return { success: false, error: "لطفاً تمام فیلدها را تکمیل کنید." };
     }
 
-    console.log("New message from:", name, message);
+    createContact({name, message});
 
     return { success: true, error: "پیام شما با موفقیت ثبت شد." };
 }

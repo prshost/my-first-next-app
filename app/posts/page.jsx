@@ -4,7 +4,7 @@ import {getPosts} from "../../lib/posts";
 
 export default async function PostsPage() {
     const posts = await getPosts();
-
+    console.log(posts);
     return (
         <main className="p-4 md:p-8">
             <div className="flex items-center justify-between mb-4">
