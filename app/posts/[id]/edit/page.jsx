@@ -1,4 +1,4 @@
-import {getPostById} from "../../../../lib/posts";
+import {getPostById} from "@/lib/posts";
 import {notFound} from "next/navigation";
 import EditPostForm from "./edit-post-form";
 

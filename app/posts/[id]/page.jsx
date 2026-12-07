@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {getPostById, getPosts} from "../../../lib/posts";
+import {getPostById, getPosts} from "@/lib/posts";
 
 export async function generateStaticParams() {
     const posts = await getPosts();

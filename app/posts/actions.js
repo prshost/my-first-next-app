@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {addPost, deletePost, updatePost} from "../../lib/posts";
+import {addPost, deletePost, updatePost} from "@/lib/posts";
 import {redirect} from "next/navigation";
+import {auth} from "@/auth";
 
 
 export async function createPost(prevState, formData) {
@@ -26,6 +27,12 @@ export async function createPost(prevState, formData) {
 
 export async function updatePostAction(id, prevState, formData) {
 
+    const session = await auth();
+
+    if (!session) {
+        return { success: false, error: "برای ویرایش پست باید وارد حساب کاربری خود شوید." };
+    }
+
     const title = formData.get("title")?.toString().trim();
     const body = formData.get("body")?.toString().trim();
 
@@ -47,6 +54,12 @@ export async function updatePostAction(id, prevState, formData) {
 }
 
 export async function deletePostAction(id) {
+
+    const session = await auth();
+
+    if (!session) {
+        redirect("/login");
+    }
 
     await deletePost(id);
 

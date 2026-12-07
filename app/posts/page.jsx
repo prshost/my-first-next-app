@@ -1,11 +1,12 @@
 import Link from "next/link";
-import {getPosts} from "../../lib/posts";
+import {getPosts} from "@/lib/posts";
 import {deletePostAction} from "./actions";
+import {auth} from "@/auth";
 
 
 export default async function PostsPage() {
     const posts = await getPosts();
-
+    const session = await auth();
     return (
         <main className="p-4 md:p-8">
             <div className="flex items-center justify-between mb-4">
@@ -38,10 +39,15 @@ export default async function PostsPage() {
                                         {post.body}
                                     </p>
                                 </Link>
-                                <form action={deletePostWithId}>
-                                    <button type="submit">حذف پست</button>
-                                </form>
-                                <Link href={`/posts/${post.id}/edit`}>ویرایش</Link>
+                                { session && (
+                                    <>
+                                        <form action={deletePostWithId}>
+                                            <button type="submit">حذف پست</button>
+                                        </form>
+                                        <Link href={`/posts/${post.id}/edit`}>ویرایش</Link>
+                                    </>
+                                )}
+
                             </li>
                         )
                     })}
