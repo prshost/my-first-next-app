@@ -1,6 +1,6 @@
 import {auth} from "@/auth";
 import Link from "next/link";
-import {logoutAction} from "@/app/actions/auth";
+import {logoutAction} from "@/actions/auth";
 
 export async function NavbarAuthSection() {
 
@@ -14,7 +14,11 @@ export async function NavbarAuthSection() {
                     <button type="submit">خروج</button>
                 </form>
             ) :
-                <Link href="/login">ورود</Link>
+                <>
+                    <Link href="/login">ورود</Link>
+                    |
+                    <Link href="/register">ثبت نام</Link>
+                </>
             }
         </>
     )

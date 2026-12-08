@@ -1,7 +1,7 @@
 "use client"
 
 import {useActionState} from "react";
-import {updatePostAction} from "../../actions";
+import {updatePostAction} from "@/actions/post";
 
 export default function EditPostForm ({ post }) {
 

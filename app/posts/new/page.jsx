@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import {createPost} from "../actions";
+import {createPost} from "@/actions/post";
 
 export default function NewPostPage() {
     const [state, formAction, isPending] = useActionState(createPost, {

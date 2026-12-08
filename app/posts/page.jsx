@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {getPosts} from "@/lib/posts";
-import {deletePostAction} from "./actions";
+import {deletePostAction} from "@/actions/post";
 import {auth} from "@/auth";
 
 

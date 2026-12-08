@@ -1,7 +1,11 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import {authConfig} from "@/auth.config";
+import {findUserByEmail} from "@/lib/users";
+import bcrypt from "bcryptjs";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+    ...authConfig,
     providers: [
         Credentials({
             credentials: {
@@ -9,19 +13,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 password: { label: "رمز عبور", type: "password" },
             },
             async authorize(credentials) {
-                // در یک پروژه واقعی، اینجا باید کاربر را در دیتابیس جستجو کرده
-                // و رمز عبور هششده را مقایسه کنید.
-                if (
-                    credentials.email === "cajesaabz@gmail.com" &&
-                    credentials.password === "1234"
-                ) {
-                    return { id: "1", name: "مدیر سایت", email: credentials.email };
-                }
-                return null;
+
+                const email = credentials?.email?.toString().trim().toLowerCase();
+                const password = credentials?.password.toString();
+
+                if (!email || !password) return null;
+
+                const user = await findUserByEmail(email);
+
+                if ( !user ) return null;
+
+                const isPasswordValid = await bcrypt.compare(password, user.password);
+
+                if ( !isPasswordValid ) return null;
+
+                return { id: user.id.toString(), name: user.name, email: user.email };
+
             },
         }),
-    ],
-    pages: {
-        signIn: "/login",
-    },
+    ]
 });
