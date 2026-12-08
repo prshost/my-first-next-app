@@ -9,9 +9,11 @@ datasource db {
 
 model Post {
   id        Int      @id @default(autoincrement())
+  authorId Int
   title     String
   body      String
   createdAt DateTime @default(now())
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 }
 
 model Contact {
@@ -27,4 +29,5 @@ model User {
     email String @unique
     password String
     createdAt DateTime @default(now())
+    posts Post[]
 }

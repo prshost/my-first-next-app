@@ -1,14 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {addPost, deletePost, updatePost} from "@/lib/posts";
+import {addPost, deletePost, updatePost,getPostById} from "@/lib/posts";
 import {redirect} from "next/navigation";
 import {auth} from "@/auth";
 
 
 export async function createPost(prevState, formData) {
+    const session = await auth();
     const title = formData.get("title")?.toString().trim();
     const body = formData.get("body")?.toString().trim();
+
+    if (!session?.user?.id) {
+        return { error: "برای ساخت پست باید وارد حساب کاربری خود شوید." };
+    }
 
     if (!title || title.length < 3) {
         return { success: false, error: "عنوان باید حداقل ۳ کاراکتر باشد.", postId: null };
@@ -18,7 +23,7 @@ export async function createPost(prevState, formData) {
         return { success: false, error: "متن پست نمیتواند خالی باشد.", postId: null };
     }
 
-    const newPost = await addPost({ title, body });
+    const newPost = await addPost({ title, body, authorId: Number(session?.user?.id) });
 
     revalidatePath("/posts");
 
@@ -44,6 +49,18 @@ export async function updatePostAction(id, prevState, formData) {
         return { success: false, error: "متن پست نمیتواند خالی باشد."};
     }
 
+    const existingPost = await getPostById(id);
+
+    if ( !existingPost ) {
+
+        return { error: "پست مورد نظر پیدا نشد." };
+    }
+
+    if ( existingPost.authorId !== session?.user?.id ) {
+
+        return { error: "شما اجازهٔ ویرایش این پست را ندارید." };
+    }
+
     await updatePost(id, {title, body})
 
     revalidatePath("/posts");
@@ -59,6 +76,18 @@ export async function deletePostAction(id) {
 
     if (!session) {
         redirect("/login");
+    }
+
+    const existingPost = await getPostById(id);
+
+    if ( !existingPost ) {
+
+        return { error: "پست مورد نظر پیدا نشد." };
+    }
+
+    if ( existingPost.authorId !== Number(session?.user?.id ) ) {
+
+        return { error: "شما اجازهٔ حذف این پست را ندارید." };
     }
 
     await deletePost(id);

@@ -25,6 +25,9 @@ export default async function PostPage({ params }) {
                 <h1 className="text-2xl font-display text-black dark:text-white mb-2">
                     {post.title}
                 </h1>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    نوشتهٔ {post.author?.name ?? "کاربر ناشناس"}
+                </p>
                 <time className="block text-xs text-gray-500 mb-4">
                     {new Date(post.createdAt).toLocaleDateString("fa-IR")}
                 </time>
