@@ -9,6 +9,13 @@ export default auth( (req) => {
 
     const pathname = req.nextUrl.pathname;
 
+    if (!isLoggedIn) {
+
+        const loginUrl = new URL("login", req.nextUrl.origin);
+
+        return NextResponse.redirect(loginUrl);
+    }
+
     const isProtectedPath = pathname  === "/posts/new" || /^\/posts\/\d+\/edit$/.test(pathname );
 
     if (!isLoggedIn && isProtectedPath) {
@@ -20,5 +27,5 @@ export default auth( (req) => {
 })
 
 export const config = {
-    matcher: ["/posts/:id*!/edit", "/posts/new"],
+    matcher: ["/posts/:id/edit","/posts/new","/profile"],
 }

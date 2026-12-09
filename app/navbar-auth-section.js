@@ -11,6 +11,9 @@ export async function NavbarAuthSection() {
             { session ? (
                 <form action={logoutAction}>
                     <span>خوش آمدید، {session.user.name}</span>
+                    |
+                    <Link href="/profile">پروفایل</Link>
+                    |
                     <button type="submit">خروج</button>
                 </form>
             ) :
