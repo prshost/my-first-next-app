@@ -56,7 +56,7 @@ export async function updatePostAction(id, prevState, formData) {
         return { error: "پست مورد نظر پیدا نشد." };
     }
 
-    if ( existingPost.authorId !== session?.user?.id ) {
+    if ( existingPost.authorId !== Number(session?.user?.id) ) {
 
         return { error: "شما اجازهٔ ویرایش این پست را ندارید." };
     }

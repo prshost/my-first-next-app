@@ -2,14 +2,25 @@ import Link from "next/link";
 import {getPosts} from "@/lib/posts";
 import {deletePostAction} from "@/actions/post";
 import {auth} from "@/auth";
+import SearchInput from "@/app/components/SearchInput";
+import Pagination from "@/app/components/Pagination"
 
+export default async function PostsPage( { searchParams } ) {
 
-export default async function PostsPage() {
-    const posts = await getPosts();
     const session = await auth();
+
+    const resolvedSearch = await searchParams
+    const page = resolvedSearch?.page || 1
+    const query = resolvedSearch?.query ?? ""
+
+    const {posts, totalPage, currentPage} = await getPosts({query, page});
+
     return (
         <main className="p-4 md:p-8">
             <div className="flex items-center justify-between mb-4">
+
+                <SearchInput defaultValue={query} />
+
                 <h1 className="text-2xl font-display text-brand">لیست پستها</h1>
                 <Link
                     href="/posts/new"
@@ -26,7 +37,7 @@ export default async function PostsPage() {
                     {posts.map((post) => {
                         const isOwner = post.authorId === Number(session.user.id);
                         const deletePostWithId = deletePostAction.bind(null, post.id);
-                        return isOwner && (
+                        return (
                             <li key={post.id}>
                             <Link
                                 href={`/posts/${post.id}`}
@@ -42,7 +53,7 @@ export default async function PostsPage() {
                                     {post.body}
                                 </p>
                             </Link>
-                            { session && (
+                            { isOwner && (
                                 <>
                                     <form action={deletePostWithId}>
                                         <button type="submit">حذف پست</button>
@@ -53,6 +64,8 @@ export default async function PostsPage() {
 
                         </li>)
                     })}
+
+                    <Pagination currentPage={Number(currentPage)} totalPages={Number(totalPage)}/>
                 </ul>
             )}
         </main>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import {getPostById, getPosts} from "@/lib/posts";
 
 export async function generateStaticParams() {
-    const posts = await getPosts();
+    const {posts} = await getPosts();
     return posts.map((post) => ({ id: post.id.toString() }));
 }
 
