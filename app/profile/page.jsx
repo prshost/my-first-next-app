@@ -2,6 +2,8 @@ import {auth} from "@/auth";
 import {redirect} from "next/navigation";
 import {getPostsByUser} from "@/lib/posts";
 import Link from "next/link";
+import ProfileEditForm from "@/app/profile/profile-edit-form";
+import ChangePasswordForm from "@/app/profile/change-password-form";
 
 export default async function ProfilePage() {
 
@@ -23,6 +25,19 @@ export default async function ProfilePage() {
                     {session.user.email}
                 </p>
             </section>
+
+            <h2 className="text-lg font-display text-brand mb-2">ویرایش اطلاعات</h2>
+            <div className="mb-6">
+                <ProfileEditForm currentName={session.user.name}/>
+            </div>
+
+            <h2 className="text-lg font-display text-brand mb-2">امنیت حساب</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                برای تغییر رمز عبور، ابتدا رمز فعلی خود را وارد کنید.
+            </p>
+            <div className="mb-6">
+                <ChangePasswordForm />
+            </div>
 
             <section className="border rounded-lg p-4 mb-6">
                 <ul>
