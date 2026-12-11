@@ -2,11 +2,22 @@
 
 import {auth, signIn, signOut} from "@/auth";
 import bcrypt from "bcryptjs";
-import {changePassword, createUser, findUserByEmail, findUserById, updateUser} from "@/lib/users";
+import {changePassword, createUser, findUserByEmail, findUserById, updateUser, updateUserAvatar} from "@/lib/users";
 import {redirect} from "next/navigation";
 import {AuthError} from "next-auth";
 import {revalidatePath} from "next/cache";
+import path from "path";
+import { mkdir, unlink, writeFile } from "fs/promises";
 
+const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
+
+const ALLOWED_AVATAR_TYPES = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 
 export async function loginAction(prevState, formData) {
 
@@ -164,4 +175,128 @@ export async function changePasswordAction(prevState, formData) {
     }
 
     return { success: true, error: null };
+}
+
+
+function hasValidImageSignature(bytes, mimeType) {
+  if (mimeType === "image/jpeg") {
+    return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+
+  if (mimeType === "image/png") {
+    return (
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47
+    );
+  }
+
+  if (mimeType === "image/webp") {
+    // ساختار WebP: «RIFF» در بایتهای ۰ تا ۳ و «WEBP» در بایتهای ۸ تا ۱۱
+    const riff = String.fromCharCode(...bytes.slice(0, 4));
+    const webp = String.fromCharCode(...bytes.slice(8, 12));
+    return riff === "RIFF" && webp === "WEBP";
+  }
+
+  return false;
+}
+
+async function removeOldAvatar(avatarUrl) {
+  if (!avatarUrl?.startsWith("/uploads/")) {
+    return;
+  }
+
+  const filePath = path.join(process.cwd(), "public", avatarUrl);
+
+  // جلوگیری از حذف فایلی خارج از پوشهٔ uploads
+  if (!filePath.startsWith(UPLOADS_DIR)) {
+    return;
+  }
+
+  try {
+    await unlink(filePath);
+  } catch {
+    // اگر فایل قبلاً حذف شده باشد، مشکلی نیست
+  }
+}
+
+export async function uploadAvatarAction(prevState, formData) {
+
+    const session = await auth()
+
+    if (!session?.user?.id) {
+    return {
+      success: false,
+      error: "برای آپلود تصویر پروفایل باید وارد حساب کاربری خود شوید.",
+      avatarUrl: null,
+    };
+  }
+
+    const file = formData.get("avatar");
+
+    if(!file || typeof file === "string" || file.size === 0) {
+        return {
+      success: false,
+      error: "لطفاً یک تصویر انتخاب کنید.",
+      avatarUrl: null,
+    };
+    }
+
+    if (file.size > MAX_AVATAR_SIZE) {
+    return {
+      success: false,
+      error: "حجم تصویر نباید بیشتر از ۲ مگابایت باشد.",
+      avatarUrl: null,
+    };
+  }
+
+
+   const extension = ALLOWED_AVATAR_TYPES[file.type];
+
+   if (!extension) {
+    return {
+      success: false,
+      error: "فقط فرمتهای JPG، PNG و WebP پذیرفته میشوند.",
+      avatarUrl: null,
+    };
+  }
+
+  const bytes = new Uint8Array( await file.arrayBuffer())
+
+  if (!hasValidImageSignature(bytes, file.type)) {
+    return {
+      success: false,
+      error: "محتوای فایل با یک تصویر معتبر مطابقت ندارد.",
+      avatarUrl: null,
+    };
+  }
+
+  const fileName = `avatar-${session?.user?.id}-${Date.now()}.${extension}`
+  
+  const filePath = path.join(UPLOADS_DIR, fileName);
+
+  const avatarUrl = `/uploads/${fileName}`
+
+  const currentUser = await findUserById(session.user.id);
+  const previousAvatarUrl = currentUser?.avatarUrl ?? null;
+
+  try {
+    await mkdir(UPLOADS_DIR, { recursive: true });
+    await writeFile(filePath, bytes)
+    await updateUserAvatar(session?.user?.id, avatarUrl)
+  } catch (error) {
+    return {
+      success: false,
+      error: "مشکلی در ذخیرهٔ تصویر پیش آمد. لطفاً دوباره تلاش کنید.",
+      avatarUrl: null,
+    };
+  }
+
+  await removeOldAvatar(previousAvatarUrl);
+
+  revalidatePath("/profile");
+
+  return { success: true, error: null, avatarUrl };
+    
 }
